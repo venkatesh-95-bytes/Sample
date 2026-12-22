@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.dashboard_title }} — {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- WELCOME & USER SUMMARY BAR -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5 p-4 rounded-4 bg-white shadow-sm border">
+        <div class="d-flex align-items-center gap-3">
+            <div class="dashboard-avatar-circle">
+                <i class="fa-solid fa-user-astronaut fs-2 text-success"></i>
+            </div>
+            <div>
+                <span class="text-xs text-muted text-uppercase fw-bold">{{ t.dashboard_title }}</span>
+                <h2 class="fw-bold text-dark mb-0">{{ t.dashboard_welcome }}, {{ user.name }}!</h2>
+                <small class="text-muted"><i class="fa-solid fa-envelope me-1"></i>{{ user.email }} • <i class="fa-solid fa-language me-1"></i>{{ user.preferred_language|upper }}</small>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('food.scanner') }}" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                <i class="fa-solid fa-camera-retro me-2"></i>{{ t.btn_scan }}
+            </a>
+            <a href="{{ url_for('food.food_log') }}" class="btn btn-outline-success rounded-pill px-3">
+                <i class="fa-solid fa-book me-1"></i> {{ t.nav_food_log }}
+            </a>
+        </div>
+    </div>
+
+    <!-- 4 TOP STAT CARDS -->
+    <div class="row g-4 mb-5">
+        <!-- Total Scans -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card p-4 rounded-4 bg-white shadow-sm border h-100 d-flex align-items-center gap-3">
+                <div class="stat-icon-square bg-primary-subtle text-primary">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-muted fw-bold text-uppercase d-block">{{ t.stat_total_scans }}</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_scans }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Favorites -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card p-4 rounded-4 bg-white shadow-sm border h-100 d-flex align-items-center gap-3">
+                <div class="stat-icon-square bg-danger-subtle text-danger">
+                    <i class="fa-solid fa-heart"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-muted fw-bold text-uppercase d-block">{{ t.stat_favorites }}</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_favorites }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Calories -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card p-4 rounded-4 bg-white shadow-sm border h-100 d-flex align-items-center gap-3">
+                <div class="stat-icon-square bg-warning-subtle text-warning-emphasis">
+                    <i class="fa-solid fa-fire"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-muted fw-bold text-uppercase d-block">{{ t.stat_daily_calories }}</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ today_calories }} <small class="fs-6 text-muted">kcal</small></h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logged Meals Today -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card p-4 rounded-4 bg-white shadow-sm border h-100 d-flex align-items-center gap-3">
+                <div class="stat-icon-square bg-success-subtle text-success">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-muted fw-bold text-uppercase d-block">{{ t.stat_logged_items }}</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ today_items_count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD CONTENT SECTION -->
+    {% if total_scans == 0 and today_items_count == 0 and total_favorites == 0 %}
+    <!-- EMPTY STATE FOR BRAND NEW USERS -->
+    <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white mb-5">
+        <div class="display-3 mb-3">🍽️</div>
+        <h3 class="fw-bold text-dark mb-2">Welcome to Your Nutrition Hub</h3>
+        <p class="text-muted max-w-500 mx-auto mb-4">
+            {{ t.empty_dashboard_msg }}
+        </p>
+        <div>
+            <a href="{{ url_for('food.scanner') }}" class="btn btn-success btn-lg rounded-pill px-5 shadow-sm">
+                <i class="fa-solid fa-camera-retro me-2"></i>Scan Your First Food
+            </a>
+            <a href="{{ url_for('food.explorer') }}" class="btn btn-outline-secondary btn-lg rounded-pill px-4 ms-2">
+                Browse Food Library
+            </a>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- CHARTS SECTION: WEEKLY ACTIVITY & CATEGORY BREAKDOWN -->
+    <div class="row g-4 mb-5">
+        <!-- Weekly Activity Bar Chart -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="fa-solid fa-chart-column text-success me-2"></i>{{ t.weekly_activity }}
+                    </h5>
+                    <span class="badge bg-light text-muted border">Last 7 Days</span>
+                </div>
+                <div class="chart-container position-relative" style="height: 260px;">
+                    <canvas id="weeklyActivityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Breakdown Doughnut Chart -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="fa-solid fa-chart-pie text-primary me-2"></i>{{ t.category_distribution }}
+                    </h5>
+                    <span class="badge bg-light text-muted border">Diet Breakdown</span>
+                </div>
+                <div class="chart-container position-relative" style="height: 260px;">
+                    <canvas id="categoryBreakdownChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECENT SCANS & TODAY'S LOGGED MEALS ROW -->
+    <div class="row g-4 mb-5">
+        <!-- Col 1: Recent Food Scans -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-clock-rotate-left text-info me-2"></i>{{ t.recent_scans }}</h5>
+                    <a href="{{ url_for('history.history') }}" class="btn btn-link btn-sm text-decoration-none text-success p-0">View All</a>
+                </div>
+
+                {% if recent_scans %}
+                <div class="list-group list-group-flush">
+                    {% for scan in recent_scans %}
+                    <div class="list-group-item px-0 py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="scan-thumb-circle bg-light border">
+                                🍛
+                            </div>
+                            <div>
+                                <strong class="text-dark d-block">{{ scan.food_name }}</strong>
+                                <small class="text-muted text-xs">
+                                    {{ scan.analyzed_at[:16] if scan.analyzed_at else '' }} • {{ scan.portion_size|capitalize }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-danger-subtle text-danger fw-bold">{{ scan.calories }} kcal</span>
+                            {% if scan.food_id %}
+                            <a href="{{ url_for('food.nutrition_detail', food_id=scan.food_id) }}" class="btn btn-outline-secondary btn-xs rounded-circle ms-2" title="View details">
+                                <i class="fa-solid fa-angle-right"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-sm my-4 text-center">No recent scans recorded.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Col 2: Today's Logged Items -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-book-bookmark text-primary me-2"></i>{{ t.nav_food_log }} (Today)</h5>
+                    <a href="{{ url_for('food.food_log') }}" class="btn btn-link btn-sm text-decoration-none text-success p-0">Full Log</a>
+                </div>
+
+                {% if today_logs %}
+                <div class="list-group list-group-flush">
+                    {% for log in today_logs %}
+                    <div class="list-group-item px-0 py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong class="text-dark d-block">{{ log.food_name }}</strong>
+                            <small class="text-muted text-xs">
+                                Portion: {{ log.portion_size|capitalize }} • P: {{ log.protein }}g | C: {{ log.carbohydrates }}g | F: {{ log.fat }}g
+                            </small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-warning-subtle text-warning-emphasis fw-bold">{{ log.calories }} kcal</span>
+                            <button type="button" class="btn btn-outline-danger btn-xs rounded-circle" onclick="deleteLogEntry({{ log.id }})" title="Delete entry">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <p class="text-muted text-sm mb-3">No foods logged today yet.</p>
+                    <a href="{{ url_for('food.scanner') }}" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                        <i class="fa-solid fa-plus me-1"></i> Scan & Log Food
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- SAVED FAVORITES PREVIEW -->
+    {% if favorites %}
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-heart text-danger me-2"></i>{{ t.favorites_title }}</h5>
+            <a href="{{ url_for('food.favorites') }}" class="btn btn-link btn-sm text-decoration-none text-success">View All</a>
+        </div>
+        <div class="row g-3">
+            {% for fav in favorites %}
+            <div class="col-md-3 col-sm-6">
+                <a href="{{ url_for('food.nutrition_detail', food_id=fav.id) }}" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white hover-lift h-100">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="fs-2">🍛</span>
+                            <div>
+                                <strong class="text-dark d-block text-sm">{{ fav.name_en }}</strong>
+                                {% if fav.name_ta %}<small class="text-success d-block text-xs">{{ fav.name_ta }}</small>{% endif %}
+                                <span class="badge bg-danger-subtle text-danger text-xxs mt-1">{{ fav.calories }} kcal</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Chart.js data injected from Flask backend
+const weeklyData = {{ weekly_logs|tojson }};
+const categoryData = {{ category_counts|tojson }};
+
+document.addEventListener('DOMContentLoaded', function() {
+    // 1. Weekly Activity Chart
+    const weeklyCanvas = document.getElementById('weeklyActivityChart');
+    if (weeklyCanvas && weeklyData && weeklyData.length > 0) {
+        const labels = weeklyData.map(d => d.log_date);
+        const calories = weeklyData.map(d => d.total_cals || 0);
+
+        new Chart(weeklyCanvas, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Calories (kcal)',
+                    data: calories,
+                    backgroundColor: 'rgba(46, 125, 50, 0.75)',
+                    borderColor: '#2e7d32',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    } else if (weeklyCanvas) {
+        // Fallback placeholder chart if no weekly records yet
+        new Chart(weeklyCanvas, {
+            type: 'bar',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'],
+                datasets: [{
+                    label: 'Calories',
+                    data: [0, 0, 0, 0, 0, 0, {{ today_calories or 0 }}],
+                    backgroundColor: 'rgba(46, 125, 50, 0.5)',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+
+    // 2. Category Breakdown Chart
+    const catCanvas = document.getElementById('categoryBreakdownChart');
+    if (catCanvas && categoryData && categoryData.length > 0) {
+        const catLabels = categoryData.map(c => c.cat_name);
+        const catCounts = categoryData.map(c => c.item_count);
+        const palette = ['#2e7d32', '#ff8f00', '#0288d1', '#7b1fa2', '#c2185b', '#00796b', '#f57c00'];
+
+        new Chart(catCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    data: catCounts,
+                    backgroundColor: palette.slice(0, catLabels.length),
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { boxWidth: 12, font: { size: 11 } }
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+    } else if (catCanvas) {
+        new Chart(catCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: ['Breakfast', 'Traditional Tamil', 'Rice Dishes'],
+                datasets: [{
+                    data: [1, 1, 1],
+                    backgroundColor: ['#2e7d32', '#ff8f00', '#0288d1']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'right' } },
+                cutout: '65%'
+            }
+        });
+    }
+});
+
+function deleteLogEntry(logId) {
+    if (!confirm('Remove this food from your daily log?')) return;
+    fetch('/log/delete/' + logId, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            window.location.reload();
+        } else {
+            alert('Failed to delete log entry.');
+        }
+    });
+}
+</script>
+{% endblock %}
+

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ t.app_name }}{% endblock %} — FoodLens AI</title>
+    
+    <!-- Meta tags for SEO & Mobile -->
+    <meta name="description" content="FoodLens AI – Intelligent Food Recognition and Multilingual Nutrition Explorer focusing on Indian and Tamil Nadu cuisine.">
+    <meta name="keywords" content="FoodLens AI, Tamil Food Nutrition, Indian Food recognition, Calories, Dosa, Idli, Millets">
+    <meta name="author" content="FoodLens AI Team">
+
+    <!-- Fonts: Inter, Poppins, and Noto Sans Tamil -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="lang-{{ lang }}">
+
+    <!-- TOP ANNOUNCEMENT / UTILITY BAR -->
+    <div class="top-announcement py-1">
+        <div class="container d-flex justify-content-between align-items-center text-xs">
+            <span class="d-none d-md-inline text-muted">
+                <i class="fa-solid fa-leaf text-success me-1"></i> {{ t.tagline }}
+            </span>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <!-- Language Selector -->
+                <span class="fw-semibold text-muted text-xs me-1"><i class="fa-solid fa-globe text-primary me-1"></i>Language:</span>
+                <div class="btn-group btn-group-sm lang-btn-group" role="group">
+                    <a href="{{ url_for('auth.set_language', target_lang='en') }}" class="btn btn-xs {% if lang == 'en' %}btn-primary text-white{% else %}btn-light{% endif %}">EN</a>
+                    <a href="{{ url_for('auth.set_language', target_lang='ta') }}" class="btn btn-xs {% if lang == 'ta' %}btn-primary text-white{% else %}btn-light{% endif %}">தமிழ்</a>
+                    <a href="{{ url_for('auth.set_language', target_lang='hi') }}" class="btn btn-xs {% if lang == 'hi' %}btn-primary text-white{% else %}btn-light{% endif %}">हिंदी</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN NAVBAR -->
+    <nav class="navbar navbar-expand-lg sticky-top navbar-foodlens" id="mainNavbar">
+        <div class="container">
+            <!-- Brand Logo -->
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('home.index') }}">
+                <div class="brand-logo-icon">
+                    <i class="fa-solid fa-bowl-food"></i>
+                </div>
+                <div class="brand-text-wrapper">
+                    <span class="brand-title">FoodLens<span class="brand-accent">AI</span></span>
+                    <span class="brand-sub">Nutrition Explorer</span>
+                </div>
+            </a>
+
+            <!-- Mobile Toggle Button -->
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navContent" aria-controls="navContent" aria-expanded="false" aria-label="Toggle navigation">
+                <i class="fa-solid fa-bars-staggered fs-4"></i>
+            </button>
+
+            <!-- Navbar Links -->
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'home.index' %}active{% endif %}" href="{{ url_for('home.index') }}">
+                            <i class="fa-solid fa-house-chimney nav-icon"></i> {{ t.nav_home }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'food.scanner' %}active{% endif %} highlight-link" href="{{ url_for('food.scanner') }}">
+                            <i class="fa-solid fa-camera-retro nav-icon"></i> {{ t.nav_scanner }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'food.explorer' %}active{% endif %}" href="{{ url_for('food.explorer') }}">
+                            <i class="fa-solid fa-compass nav-icon"></i> {{ t.nav_explore }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'food.tamil_foods' %}active{% endif %}" href="{{ url_for('food.tamil_foods') }}">
+                            <i class="fa-solid fa-wheat-awn nav-icon"></i> {{ t.nav_tamil }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'food.comparison' %}active{% endif %}" href="{{ url_for('food.comparison') }}">
+                            <i class="fa-solid fa-scale-balanced nav-icon"></i> {{ t.nav_compare }}
+                        </a>
+                    </li>
+                    {% if session.user_id %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'dashboard.dashboard' %}active{% endif %}" href="{{ url_for('dashboard.dashboard') }}">
+                            <i class="fa-solid fa-chart-pie nav-icon"></i> {{ t.nav_dashboard }}
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+
+                <!-- User Account Actions -->
+                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                    {% if session.user_id %}
+                    <div class="dropdown">
+                        <button class="btn btn-user-menu dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="user-avatar-sm">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <span class="user-name-display">{{ session.user_name }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 rounded-3">
+                            <li class="px-3 py-2 border-bottom">
+                                <small class="text-muted d-block">Signed in as</small>
+                                <span class="fw-bold text-dark">{{ session.user_name }}</span>
+                            </li>
+                            <li><a class="dropdown-item py-2" href="{{ url_for('dashboard.dashboard') }}"><i class="fa-solid fa-chart-line text-success me-2"></i>{{ t.nav_dashboard }}</a></li>
+                            <li><a class="dropdown-item py-2" href="{{ url_for('food.food_log') }}"><i class="fa-solid fa-book-bookmark text-primary me-2"></i>{{ t.nav_food_log }}</a></li>
+                            <li><a class="dropdown-item py-2" href="{{ url_for('food.favorites') }}"><i class="fa-solid fa-heart text-danger me-2"></i>{{ t.nav_favorites }}</a></li>
+                            <li><a class="dropdown-item py-2" href="{{ url_for('history.history') }}"><i class="fa-solid fa-clock-rotate-left text-info me-2"></i>{{ t.nav_history }}</a></li>
+                            <li><a class="dropdown-item py-2" href="{{ url_for('auth.profile') }}"><i class="fa-solid fa-gear text-secondary me-2"></i>{{ t.nav_profile }}</a></li>
+                            {% if session.is_admin %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 text-warning fw-semibold" href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-shield-halved me-2"></i>{{ t.nav_admin }}</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>{{ t.nav_logout }}</a></li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-success btn-sm px-3 rounded-pill">
+                        <i class="fa-solid fa-right-to-bracket me-1"></i> {{ t.nav_login }}
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm px-3 rounded-pill">
+                        <i class="fa-solid fa-user-plus me-1"></i> {{ t.nav_register }}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- FLASH MESSAGES -->
+    <div class="flash-messages-container container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm rounded-3 d-flex align-items-center" role="alert">
+                <i class="fa-solid {% if category == 'success' %}fa-circle-check text-success{% elif category == 'danger' or category == 'error' %}fa-circle-exclamation text-danger{% elif category == 'warning' %}fa-triangle-exclamation text-warning{% else %}fa-circle-info text-info{% endif %} fs-5 me-2"></i>
+                <div class="flex-grow-1">{{ message }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- MAIN BODY CONTENT -->
+    <main class="page-main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer mt-5">
+        <div class="container py-5">
+            <div class="row g-4">
+                <!-- Col 1: Brand & Bio -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="brand-logo-icon-footer">
+                            <i class="fa-solid fa-bowl-food"></i>
+                        </div>
+                        <span class="brand-title-footer">FoodLens<span class="text-accent">AI</span></span>
+                    </div>
+                    <p class="footer-desc text-muted mb-3">
+                        {{ t.footer_about_desc }}
+                    </p>
+                    <div class="d-flex gap-2 mb-3">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1"><i class="fa-solid fa-leaf me-1"></i>Tamil Nadu Cuisine</span>
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1"><i class="fa-solid fa-brain me-1"></i>AI Vision Powered</span>
+                    </div>
+                    <p class="text-xs text-muted mb-0">
+                        <i class="fa-solid fa-circle-info me-1"></i> {{ t.disclaimer_short }}
+                    </p>
+                </div>
+
+                <!-- Col 2: Navigation Links -->
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="footer-heading">{{ t.footer_quick_links }}</h6>
+                    <ul class="list-unstyled footer-links">
+                        <li><a href="{{ url_for('home.index') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_home }}</a></li>
+                        <li><a href="{{ url_for('food.scanner') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_scanner }}</a></li>
+                        <li><a href="{{ url_for('food.explorer') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_explore }}</a></li>
+                        <li><a href="{{ url_for('food.tamil_foods') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_tamil }}</a></li>
+                        <li><a href="{{ url_for('food.comparison') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_compare }}</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: User Tools -->
+                <div class="col-lg-3 col-md-6 col-6">
+                    <h6 class="footer-heading">Tools & Account</h6>
+                    <ul class="list-unstyled footer-links">
+                        {% if session.user_id %}
+                        <li><a href="{{ url_for('dashboard.dashboard') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_dashboard }}</a></li>
+                        <li><a href="{{ url_for('food.food_log') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_food_log }}</a></li>
+                        <li><a href="{{ url_for('food.favorites') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_favorites }}</a></li>
+                        <li><a href="{{ url_for('history.history') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_history }}</a></li>
+                        <li><a href="{{ url_for('auth.profile') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_profile }}</a></li>
+                        {% else %}
+                        <li><a href="{{ url_for('auth.login') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_login }}</a></li>
+                        <li><a href="{{ url_for('auth.register') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.nav_register }}</a></li>
+                        {% endif %}
+                        <li><a href="{{ url_for('home.about') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.about_page_title }}</a></li>
+                        <li><a href="{{ url_for('home.contact') }}"><i class="fa-solid fa-angle-right me-1"></i>{{ t.contact_page_title }}</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Project Info -->
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="footer-heading">Supported Languages</h6>
+                    <p class="text-muted text-xs mb-3">
+                        Switch seamlessly between English, தமிழ், and हिंदी without reloading your session.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <a href="{{ url_for('auth.set_language', target_lang='en') }}" class="badge text-decoration-none {% if lang == 'en' %}bg-primary text-white{% else %}bg-light text-dark{% endif %} p-2">English</a>
+                        <a href="{{ url_for('auth.set_language', target_lang='ta') }}" class="badge text-decoration-none {% if lang == 'ta' %}bg-primary text-white{% else %}bg-light text-dark{% endif %} p-2">தமிழ் (Tamil)</a>
+                        <a href="{{ url_for('auth.set_language', target_lang='hi') }}" class="badge text-decoration-none {% if lang == 'hi' %}bg-primary text-white{% else %}bg-light text-dark{% endif %} p-2">हिंदी (Hindi)</a>
+                    </div>
+                    <div class="footer-badge p-2 rounded-3 bg-light border">
+                        <small class="text-muted d-block fw-semibold"><i class="fa-solid fa-graduation-cap text-success me-1"></i> College Final-Year Project</small>
+                        <small class="text-muted">Full-Stack AI Nutrition Information System</small>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="footer-divider my-4">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                <p class="mb-0 text-xs text-muted">
+                    {{ t.footer_copyright }}
+                </p>
+                <p class="mb-0 text-xs text-muted text-center text-md-end">
+                    Made with <i class="fa-solid fa-heart text-danger"></i> for Indian & Tamil food nutrition awareness.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Chart.js 4 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Core App JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

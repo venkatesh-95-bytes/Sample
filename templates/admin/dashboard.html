@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-5">
+        <div>
+            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2"><i class="fa-solid fa-shield-halved me-1"></i>Administrator Area</span>
+            <h1 class="display-6 fw-bold text-dark mb-0">{{ t.admin_title }}</h1>
+            <p class="text-muted mb-0">Manage food database entries, categories, and system statistics.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.add_food') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
+                <i class="fa-solid fa-plus me-1"></i> {{ t.btn_add_new_food }}
+            </a>
+            <a href="{{ url_for('admin.food_list') }}" class="btn btn-outline-primary rounded-pill px-4">
+                <i class="fa-solid fa-database me-1"></i> {{ t.manage_food_catalog }}
+            </a>
+        </div>
+    </div>
+
+    <!-- 4 Stats Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card p-4 rounded-4 bg-white shadow-sm border h-100 d-flex align-items-center gap-3">
+                <div class="stat-icon-square bg-success-subtle text-success">
+                    <i class="fa-solid fa-bowl-food"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-muted fw-bold text-uppercase d-block">Total Foods</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_foods }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card p-4 rounded-4 bg-white shadow-sm border h-100 d-flex align-items-center gap-3">
+                <div class="stat-icon-square bg-primary-subtle text-primary">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-muted fw-bold text-uppercase d-block">Registered Users</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_users }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card p-4 rounded-4 bg-white shadow-sm border h-100 d-flex align-items-center gap-3">
+                <div class="stat-icon-square bg-warning-subtle text-warning-emphasis">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-muted fw-bold text-uppercase d-block">AI Image Scans</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_scans }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card p-4 rounded-4 bg-white shadow-sm border h-100 d-flex align-items-center gap-3">
+                <div class="stat-icon-square bg-info-subtle text-info">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-muted fw-bold text-uppercase d-block">Categories</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_categories }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Breakdown & Recent Users Row -->
+    <div class="row g-4 mb-5">
+        <!-- Categories Table -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-tags text-success me-2"></i>Food Categories Distribution</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light text-xs text-uppercase text-muted">
+                            <tr>
+                                <th>Category Name (EN)</th>
+                                <th>Tamil (தமிழ்)</th>
+                                <th class="text-center">Foods Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat in categories %}
+                            <tr>
+                                <td class="py-2">
+                                    <span class="me-2">{{ cat.icon or '🍽️' }}</span>
+                                    <strong class="text-dark">{{ cat.name_en }}</strong>
+                                </td>
+                                <td class="text-success fw-medium">{{ cat.name_ta or '—' }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border px-3 py-1 rounded-pill">{{ cat.food_count }} foods</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Registered Users -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-user-plus text-primary me-2"></i>Recent Registered Users</h5>
+                {% if recent_users %}
+                <div class="list-group list-group-flush">
+                    {% for u in recent_users %}
+                    <div class="list-group-item px-0 py-2 border-bottom d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong class="text-dark d-block text-sm">{{ u.name }}</strong>
+                            <small class="text-muted text-xxs">{{ u.email }}</small>
+                        </div>
+                        <span class="badge bg-light text-muted border text-xxs">{{ u.preferred_language|upper }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-sm my-4 text-center">No regular users registered yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

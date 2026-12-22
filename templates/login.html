@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.login_title }} — {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white p-4 p-md-5 my-4">
+                <div class="text-center mb-4">
+                    <div class="brand-logo-icon mx-auto mb-3" style="width: 55px; height: 55px; font-size: 1.6rem;">
+                        <i class="fa-solid fa-bowl-food"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark mb-1">{{ t.login_title }}</h2>
+                    <p class="text-muted text-sm">Enter your credentials to access your nutrition history & dashboard.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">{{ t.email_label }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-envelope"></i></span>
+                            <input type="email" name="email" class="form-control border-start-0 ps-0" placeholder="e.g. user@example.com" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">{{ t.password_label }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" name="password" class="form-control border-start-0 ps-0" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill mb-3 shadow-sm">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i>{{ t.btn_submit_login }}
+                    </button>
+                </form>
+
+                <div class="text-center pt-3 border-top">
+                    <p class="text-muted text-sm mb-2">
+                        Don't have an account? <a href="{{ url_for('auth.register') }}" class="text-success fw-bold text-decoration-none">{{ t.btn_submit_register }}</a>
+                    </p>
+                    <div class="p-2 bg-light rounded-3 text-xs text-muted">
+                        <strong>Demo Admin Login:</strong> admin@foodlens.ai / admin123
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

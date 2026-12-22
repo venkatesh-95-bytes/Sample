@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.nav_scanner }} — {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="text-center max-w-700 mx-auto mb-5">
+        <span class="section-tag">{{ t.upload_title }}</span>
+        <h1 class="display-5 fw-bold mt-2 mb-2">{{ t.upload_title }}</h1>
+        <p class="text-muted">{{ t.upload_instruction }}</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- MAIN SCANNER CARD -->
+            <div class="card scanner-box-card border-0 shadow-lg rounded-4 overflow-hidden mb-4">
+                <div class="card-body p-4 p-md-5">
+
+                    <!-- DROPZONE / UPLOAD AREA -->
+                    <div class="upload-dropzone p-4 text-center rounded-4 position-relative" id="dropzoneArea">
+                        <!-- Hidden File Inputs -->
+                        <input type="file" id="fileUploadInput" accept=".jpg,.jpeg,.png,.webp" class="d-none">
+                        <input type="file" id="cameraUploadInput" accept=".jpg,.jpeg,.png,.webp" capture="environment" class="d-none">
+
+                        <!-- Initial Placeholder Content -->
+                        <div id="dropzonePrompt" class="py-4">
+                            <div class="dropzone-icon-circle mb-3 mx-auto">
+                                <i class="fa-solid fa-cloud-arrow-up fs-2 text-success"></i>
+                            </div>
+                            <h4 class="fw-bold mb-1">{{ t.upload_instruction }}</h4>
+                            <p class="text-muted text-xs mb-4">{{ t.upload_formats }}</p>
+
+                            <div class="d-flex justify-content-center flex-wrap gap-3">
+                                <button type="button" class="btn btn-primary rounded-pill px-4" id="btnChooseFile">
+                                    <i class="fa-solid fa-folder-open me-2"></i>{{ t.btn_browse }}
+                                </button>
+                                <button type="button" class="btn btn-outline-success rounded-pill px-4" id="btnCaptureCamera">
+                                    <i class="fa-solid fa-camera me-2"></i>{{ t.btn_camera }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Image Preview State -->
+                        <div id="dropzonePreview" class="d-none py-2 text-center">
+                            <div class="preview-wrapper position-relative mx-auto rounded-3 overflow-hidden shadow-sm border mb-3">
+                                <img id="previewImageElement" src="" alt="Food Preview" class="img-fluid rounded-3">
+                                <button type="button" class="btn btn-danger btn-sm rounded-circle position-absolute top-0 end-0 m-2 shadow" id="btnRemoveImage" title="Remove image">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+
+                            <div class="d-flex justify-content-center gap-3">
+                                <button type="button" class="btn btn-success btn-lg rounded-pill px-5 shadow-sm" id="btnAnalyzeFood">
+                                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i>{{ t.btn_analyze }}
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" id="btnResetImage">
+                                    <i class="fa-solid fa-arrow-rotate-left me-1"></i>{{ t.btn_clear }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Processing State (Spinner) -->
+                        <div id="dropzoneLoading" class="d-none py-5 text-center">
+                            <div class="spinner-grow text-success mb-3" style="width: 3.5rem; height: 3.5rem;" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <h4 class="fw-bold text-success mb-2">{{ t.analyzing_title }}</h4>
+                            <p class="text-muted text-sm max-w-500 mx-auto">{{ t.analyzing_desc }}</p>
+                            <div class="progress max-w-400 mx-auto rounded-pill" style="height: 6px;">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 100%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ERROR MESSAGE BANNER -->
+                    <div id="scannerAlertBanner" class="alert alert-danger alert-dismissible fade show d-none mt-4 rounded-3" role="alert">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        <span id="scannerAlertText"></span>
+                        <button type="button" class="btn-close" onclick="document.getElementById('scannerAlertBanner').classList.add('d-none')"></button>
+                    </div>
+
+                    <!-- MANUAL SEARCH FALLBACK SECTION -->
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted mb-0">
+                                <i class="fa-solid fa-magnifying-glass me-1"></i>{{ t.manual_search_title }}
+                            </label>
+                            <span class="text-xxs text-muted">Supports English, தமிழ், and हिंदी</span>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-search text-muted"></i></span>
+                            <input type="text" id="manualSearchInput" class="form-control border-start-0 ps-0" placeholder="{{ t.search_placeholder }}" autocomplete="off">
+                            <button class="btn btn-outline-primary" type="button" id="btnManualSearch">Search</button>
+                        </div>
+                        <!-- Autocomplete Suggestions Dropdown -->
+                        <div id="autocompleteDropdown" class="autocomplete-list shadow-lg rounded-3 d-none"></div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RESULT CARD (POPS UP WHEN DETECTION SUCCEEDS) -->
+            <div id="recognitionResultCard" class="card result-card-animated border-0 shadow-lg rounded-4 overflow-hidden d-none mb-5">
+                <div class="card-header bg-success text-white p-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <span class="badge bg-white text-success px-3 py-1 rounded-pill fw-semibold mb-2">
+                                <i class="fa-solid fa-circle-check me-1"></i> Food Identified
+                            </span>
+                            <h2 class="display-6 fw-bold mb-1 text-white" id="resultFoodTitle">Masala Dosa</h2>
+                            <p class="mb-0 text-white opacity-90 fs-5" id="resultFoodSubtitles">மசாலா தோசை • मसाला डोसा</p>
+                        </div>
+                        <div class="text-md-end">
+                            <span class="badge bg-dark-subtle text-white px-3 py-2 rounded-pill d-inline-block" id="resultConfidenceBadge">
+                                Confidence: 95%
+                            </span>
+                            <div class="mt-2">
+                                <span class="badge bg-warning text-dark px-3 py-1 rounded-pill" id="resultCategoryBadge">South Indian Breakfast</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <div class="row g-4">
+                        <!-- Left: Portion Size Selector & Ingredients -->
+                        <div class="col-lg-5">
+                            <h5 class="fw-bold mb-3"><i class="fa-solid fa-scale-balanced text-success me-2"></i>{{ t.serving_portion }}</h5>
+                            
+                            <!-- Portion Buttons -->
+                            <div class="btn-group w-100 mb-3" role="group">
+                                <button type="button" class="btn btn-outline-success btn-sm portion-btn" data-portion="small">{{ t.portion_small }}</button>
+                                <button type="button" class="btn btn-success btn-sm portion-btn active" data-portion="medium">{{ t.portion_medium }}</button>
+                                <button type="button" class="btn btn-outline-success btn-sm portion-btn" data-portion="large">{{ t.portion_large }}</button>
+                                <button type="button" class="btn btn-outline-success btn-sm portion-btn" data-portion="extra_large">{{ t.portion_xlarge }}</button>
+                            </div>
+
+                            <!-- Custom Weight Input -->
+                            <div class="input-group mb-4">
+                                <span class="input-group-text bg-light text-xs"><i class="fa-solid fa-weight-scale me-1"></i>Grams</span>
+                                <input type="number" class="form-control" id="customGramsInput" placeholder="e.g. 150" min="10" max="2000">
+                                <button class="btn btn-outline-success" type="button" id="btnApplyCustomGrams">{{ t.apply_weight }}</button>
+                            </div>
+
+                            <!-- Serving Info Box -->
+                            <div class="p-3 bg-light rounded-3 border mb-4">
+                                <small class="text-muted d-block">{{ t.serving_size }}:</small>
+                                <strong class="text-dark fs-6" id="resultServingDescription">1 medium serving (100g)</strong>
+                            </div>
+
+                            <!-- Ingredients -->
+                            <div id="ingredientsBox" class="mb-4">
+                                <h6 class="fw-bold mb-2"><i class="fa-solid fa-bowl-rice text-warning me-2"></i>{{ t.ingredients }}</h6>
+                                <p class="text-muted text-sm mb-0" id="resultIngredientsText">—</p>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex flex-column gap-2">
+                                <button type="button" class="btn btn-outline-danger w-100 rounded-pill py-2" id="btnToggleFavoriteResult">
+                                    <i class="fa-regular fa-heart me-2"></i>{{ t.btn_add_fav }}
+                                </button>
+                                <button type="button" class="btn btn-outline-primary w-100 rounded-pill py-2" id="btnAddToLogResult">
+                                    <i class="fa-solid fa-plus me-2"></i>{{ t.btn_add_log }}
+                                </button>
+                                <a href="#" id="linkViewFullDetail" class="btn btn-primary w-100 rounded-pill py-2">
+                                    <i class="fa-solid fa-circle-info me-2"></i>{{ t.btn_view_details }}
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Right: Detailed Nutritional Cards & Macros -->
+                        <div class="col-lg-7">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0"><i class="fa-solid fa-chart-pie text-success me-2"></i>{{ t.nutrition_title }}</h5>
+                                <span class="badge bg-light text-muted border">Estimates per portion</span>
+                            </div>
+
+                            <!-- 6 Main Nutrient Cards -->
+                            <div class="row g-3 mb-4">
+                                <!-- Calories -->
+                                <div class="col-sm-6">
+                                    <div class="nutrient-stat-box card-calories p-3 rounded-3 border">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted text-xs text-uppercase fw-bold">{{ t.calories }}</span>
+                                            <i class="fa-solid fa-fire text-danger"></i>
+                                        </div>
+                                        <div class="stat-number-display mt-2">
+                                            <span class="fs-2 fw-bold text-dark" id="valCalories">0</span>
+                                            <small class="text-muted">kcal</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Protein -->
+                                <div class="col-sm-6">
+                                    <div class="nutrient-stat-box card-protein p-3 rounded-3 border">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted text-xs text-uppercase fw-bold">{{ t.protein }}</span>
+                                            <i class="fa-solid fa-dumbbell text-success"></i>
+                                        </div>
+                                        <div class="stat-number-display mt-2">
+                                            <span class="fs-2 fw-bold text-dark" id="valProtein">0</span>
+                                            <small class="text-muted">g</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Carbohydrates -->
+                                <div class="col-sm-6">
+                                    <div class="nutrient-stat-box card-carbs p-3 rounded-3 border">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted text-xs text-uppercase fw-bold">{{ t.carbohydrates }}</span>
+                                            <i class="fa-solid fa-bolt text-primary"></i>
+                                        </div>
+                                        <div class="stat-number-display mt-2">
+                                            <span class="fs-2 fw-bold text-dark" id="valCarbs">0</span>
+                                            <small class="text-muted">g</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Fat -->
+                                <div class="col-sm-6">
+                                    <div class="nutrient-stat-box card-fat p-3 rounded-3 border">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted text-xs text-uppercase fw-bold">{{ t.fat }}</span>
+                                            <i class="fa-solid fa-droplet text-warning"></i>
+                                        </div>
+                                        <div class="stat-number-display mt-2">
+                                            <span class="fs-2 fw-bold text-dark" id="valFat">0</span>
+                                            <small class="text-muted">g</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Fiber -->
+                                <div class="col-sm-6">
+                                    <div class="nutrient-stat-box card-fiber p-3 rounded-3 border">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted text-xs text-uppercase fw-bold">{{ t.fiber }}</span>
+                                            <i class="fa-solid fa-wheat-awn text-info"></i>
+                                        </div>
+                                        <div class="stat-number-display mt-2">
+                                            <span class="fs-2 fw-bold text-dark" id="valFiber">0</span>
+                                            <small class="text-muted">g</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sugar -->
+                                <div class="col-sm-6">
+                                    <div class="nutrient-stat-box card-sugar p-3 rounded-3 border">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted text-xs text-uppercase fw-bold">{{ t.sugar }}</span>
+                                            <i class="fa-solid fa-cube text-secondary"></i>
+                                        </div>
+                                        <div class="stat-number-display mt-2">
+                                            <span class="fs-2 fw-bold text-dark" id="valSugar">0</span>
+                                            <small class="text-muted">g</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Macronutrient Caloric Split Progress Bar -->
+                            <div class="p-3 bg-light rounded-3 border mb-4">
+                                <div class="d-flex justify-content-between align-items-center text-xs mb-2">
+                                    <strong class="text-dark">Macronutrient Calorie Ratio</strong>
+                                    <span class="text-muted" id="macroRatioSummary">Protein / Carbs / Fat</span>
+                                </div>
+                                <div class="progress rounded-pill" style="height: 10px;">
+                                    <div class="progress-bar bg-success" id="barProtein" style="width: 20%;" title="Protein"></div>
+                                    <div class="progress-bar bg-primary" id="barCarbs" style="width: 60%;" title="Carbohydrates"></div>
+                                    <div class="progress-bar bg-warning" id="barFat" style="width: 20%;" title="Fat"></div>
+                                </div>
+                                <div class="d-flex justify-content-between text-xxs text-muted mt-2">
+                                    <span><i class="fa-solid fa-circle text-success me-1"></i>Protein</span>
+                                    <span><i class="fa-solid fa-circle text-primary me-1"></i>Carbohydrates</span>
+                                    <span><i class="fa-solid fa-circle text-warning me-1"></i>Fat</span>
+                                </div>
+                            </div>
+
+                            <!-- Disclaimer Notice -->
+                            <div class="alert alert-warning border-0 p-3 rounded-3 d-flex align-items-start mb-0">
+                                <i class="fa-solid fa-triangle-exclamation text-warning me-2 mt-1 fs-5"></i>
+                                <small class="text-warning-emphasis">
+                                    {{ t.nutrition_disclaimer }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ALTERNATIVES LIST IF ANY -->
+                    <div id="alternativesWrapper" class="mt-4 pt-4 border-top d-none">
+                        <h6 class="fw-bold mb-3"><i class="fa-solid fa-shuffle text-primary me-2"></i>{{ t.alternative_matches }}</h6>
+                        <div class="d-flex flex-wrap gap-2" id="alternativesListContainer">
+                            <!-- populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/food_scanner.js') }}"></script>
+{% endblock %}
+

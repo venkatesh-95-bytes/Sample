@@ -1,0 +1,87 @@
+/* ============================================================
+   FoodLens AI - Responsive Media Queries
+   ============================================================ */
+
+@media (max-width: 991.98px) {
+    .navbar-collapse {
+        background-color: #ffffff;
+        padding: 1.25rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        margin-top: 0.75rem;
+    }
+
+    .plate-circle {
+        width: 200px;
+        height: 200px;
+    }
+
+    .plate-food-grid {
+        gap: 8px;
+    }
+
+    .plate-item .food-emoji {
+        font-size: 1.8rem;
+    }
+
+    .hero-visual-card {
+        min-height: 350px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .display-4 {
+        font-size: 2.2rem;
+    }
+
+    .display-5 {
+        font-size: 1.85rem;
+    }
+
+    .display-6 {
+        font-size: 1.5rem;
+    }
+
+    .section-padding {
+        padding: 3rem 0;
+    }
+
+    .card-top-right {
+        top: 10px;
+        right: 10px;
+    }
+
+    .card-bottom-left {
+        bottom: 10px;
+        left: 10px;
+    }
+
+    .plate-circle {
+        width: 170px;
+        height: 170px;
+    }
+
+    .preview-wrapper {
+        max-width: 100%;
+    }
+
+    .nutrient-stat-box .display-6 {
+        font-size: 1.8rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .floating-stat-card {
+        position: static;
+        margin-bottom: 0.75rem;
+        width: 100%;
+        text-align: center;
+        border-radius: 12px;
+    }
+
+    .card-bottom-left .d-flex {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+

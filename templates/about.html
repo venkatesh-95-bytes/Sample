@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.about_page_title }} — {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center max-w-700 mx-auto mb-5">
+        <span class="section-tag">Academic & Food Technology Vision</span>
+        <h1 class="display-5 fw-bold mt-2 mb-2">{{ t.about_page_title }}</h1>
+        <p class="text-muted">An intelligent full-stack food recognition and multilingual nutrition explorer.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="brand-logo-icon" style="width: 50px; height: 50px; font-size: 1.4rem;">
+                        <i class="fa-solid fa-bowl-food"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-dark mb-0">FoodLens AI</h3>
+                        <small class="text-success fw-semibold">"See Your Food. Understand Its Nutrition."</small>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-dark mt-2 mb-2">1. The Project Vision</h5>
+                <p class="text-muted leading-relaxed mb-4">
+                    Traditional Western nutrition apps heavily focus on packaged foods, barcode scanning, and Western recipes (salads, sandwiches, burgers). Indian food, particularly South Indian and Tamil Nadu cuisine, is cooked with diverse whole grains, lentils, fresh coconut, and spices that require a specialized nutrition database and image recognition trained on actual Indian plates. FoodLens AI bridges this gap.
+                </p>
+
+                <h5 class="fw-bold text-dark mb-2">2. Key Features & Capabilities</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <strong class="text-dark d-block mb-1"><i class="fa-solid fa-camera-retro text-success me-2"></i>Vision-Based Recognition</strong>
+                            <small class="text-muted">Upload or take photos of food. AI identifies the dish, alternatives, and estimated serving sizes.</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <strong class="text-dark d-block mb-1"><i class="fa-solid fa-language text-primary me-2"></i>Multilingual Experience</strong>
+                            <small class="text-muted">Complete user interface and food naming available in English, தமிழ் (Tamil), and हिंदी (Hindi).</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <strong class="text-dark d-block mb-1"><i class="fa-solid fa-scale-balanced text-warning me-2"></i>Food Comparison</strong>
+                            <small class="text-muted">Objective side-by-side comparative analysis of two dishes based on calories, protein, carbs, and fiber.</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 border h-100">
+                            <strong class="text-dark d-block mb-1"><i class="fa-solid fa-chart-line text-info me-2"></i>Personal Dashboard & Logs</strong>
+                            <small class="text-muted">Track meals daily, review weekly calorie charts, and bookmark favorite items.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-dark mb-2">3. Educational & Health Disclaimer</h5>
+                <div class="alert alert-warning border-0 p-4 rounded-4 mb-0">
+                    <i class="fa-solid fa-circle-exclamation text-warning me-2 fs-5"></i>
+                    <strong>Important Note:</strong> FoodLens AI is an educational nutrition information tool created for college project demonstration and general awareness. It does not provide medical dietary prescriptions or clinical diagnoses. Nutritional values are scientific estimates based on standard recipe preparations.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

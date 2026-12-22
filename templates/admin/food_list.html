@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Foods — {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2"><i class="fa-solid fa-shield-halved me-1"></i>Administrator Area</span>
+            <h1 class="display-6 fw-bold text-dark mb-0">{{ t.manage_food_catalog }}</h1>
+            <p class="text-muted mb-0">View, search, edit, or delete items in the SQLite database.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.add_food') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
+                <i class="fa-solid fa-plus me-1"></i> {{ t.btn_add_new_food }}
+            </a>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary rounded-pill px-3">
+                <i class="fa-solid fa-gauge me-1"></i> Admin Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Category Filters -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+        <form method="GET" action="{{ url_for('admin.food_list') }}" class="row g-3 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-search"></i></span>
+                    <input type="text" name="q" value="{{ query }}" class="form-control border-start-0 ps-0" placeholder="Search by English, Tamil or Hindi food name...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="category_id" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category|string == cat.id|string %}selected{% endif %}>
+                        {{ cat.name_en }} ({{ cat.name_ta or '' }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100 rounded-pill">Search</button>
+                {% if query or selected_category %}
+                <a href="{{ url_for('admin.food_list') }}" class="btn btn-outline-secondary rounded-pill" title="Reset">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- FOOD LIST TABLE -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-5">
+        <div class="card-header bg-light p-3 border-bottom d-flex justify-content-between align-items-center">
+            <span class="text-xs text-muted fw-bold text-uppercase">Total Items: {{ foods|length }}</span>
+            <small class="text-muted">Showing all matching records</small>
+        </div>
+
+        <div class="card-body p-0">
+            {% if foods %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-xs text-uppercase text-muted">
+                        <tr>
+                            <th class="ps-4">ID</th>
+                            <th>Food Name</th>
+                            <th>Tamil (தமிழ்)</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Calories</th>
+                            <th>Protein</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for food in foods %}
+                        <tr>
+                            <td class="ps-4 text-muted text-xs">#{{ food.id }}</td>
+                            <td>
+                                <strong class="text-dark d-block">{{ food.name_en }}</strong>
+                                <small class="text-muted text-xxs">{{ food.serving_description }} ({{ food.serving_size_g }}g)</small>
+                            </td>
+                            <td class="text-success fw-medium">{{ food.name_ta or '—' }}</td>
+                            <td><span class="badge bg-light text-muted border">{{ food.cat_name }}</span></td>
+                            <td>
+                                {% if food.is_vegetarian %}
+                                <span class="badge bg-success-subtle text-success">Veg</span>
+                                {% else %}
+                                <span class="badge bg-danger-subtle text-danger">Non-Veg</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-bold text-danger">{{ food.calories }} kcal</td>
+                            <td>{{ food.protein }}g</td>
+                            <td class="text-end pe-4">
+                                <a href="{{ url_for('admin.edit_food', food_id=food.id) }}" class="btn btn-outline-primary btn-xs rounded-pill px-3 me-1">
+                                    <i class="fa-solid fa-pen-to-square me-1"></i> Edit
+                                </a>
+                                <form method="POST" action="{{ url_for('admin.delete_food', food_id=food.id) }}" class="d-inline" onsubmit="return confirm('Delete \'{{ food.name_en }}\' permanently?')">
+                                    <button type="submit" class="btn btn-outline-danger btn-xs rounded-pill px-2" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <div class="display-4 text-muted mb-2">🍽️</div>
+                <h5 class="fw-bold text-dark">No foods found</h5>
+                <p class="text-muted text-sm mb-3">No matching records in the database.</p>
+                <a href="{{ url_for('admin.add_food') }}" class="btn btn-success btn-sm rounded-pill px-4">
+                    Add New Food Item
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

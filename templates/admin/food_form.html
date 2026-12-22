@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}{% if food %}Edit {{ food.name_en }}{% else %}Add New Food{% endif %} — {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2"><i class="fa-solid fa-shield-halved me-1"></i>Administrator Area</span>
+                    <h1 class="display-6 fw-bold text-dark mb-0">{% if food %}Edit: {{ food.name_en }}{% else %}Add New Food to Catalog{% endif %}</h1>
+                </div>
+                <a href="{{ url_for('admin.food_list') }}" class="btn btn-outline-secondary rounded-pill px-3">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Food Catalog
+                </a>
+            </div>
+
+            <!-- FORM CARD -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-5">
+                <form method="POST">
+                    <!-- Names Row -->
+                    <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-tag text-success me-2"></i>Food Identification & Names</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">English Name *</label>
+                            <input type="text" name="name_en" value="{{ food.name_en if food else '' }}" class="form-control" placeholder="e.g. Masala Dosa" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Tamil Name (தமிழ்)</label>
+                            <input type="text" name="name_ta" value="{{ food.name_ta if food else '' }}" class="form-control" placeholder="எ.கா. மசாலா தோசை">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Hindi Name (हिंदी)</label>
+                            <input type="text" name="name_hi" value="{{ food.name_hi if food else '' }}" class="form-control" placeholder="उदा. मसाला डोसा">
+                        </div>
+                    </div>
+
+                    <!-- Category & Dietary Type -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Food Category *</label>
+                            <select name="category_id" class="form-select" required>
+                                <option value="">-- Choose Category --</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if food and food.category_id == cat.id %}selected{% endif %}>
+                                    {{ cat.name_en }} ({{ cat.name_ta or '' }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Dietary Classification</label>
+                            <select name="is_vegetarian" class="form-select">
+                                <option value="1" {% if not food or food.is_vegetarian == 1 %}selected{% endif %}>🌱 Vegetarian</option>
+                                <option value="0" {% if food and food.is_vegetarian == 0 %}selected{% endif %}>🍗 Non-Vegetarian</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Descriptions -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Description (English)</label>
+                            <textarea name="description_en" class="form-control" rows="3" placeholder="Brief background of the dish...">{{ food.description_en if food else '' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Description (Tamil)</label>
+                            <textarea name="description_ta" class="form-control" rows="3" placeholder="உணவு பற்றிய விளக்கம்...">{{ food.description_ta if food else '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Ingredients -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Ingredients (English)</label>
+                            <input type="text" name="ingredients_en" value="{{ food.ingredients_en if food else '' }}" class="form-control" placeholder="Rice, Urad Dal, Spices, Oil...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Ingredients (Tamil)</label>
+                            <input type="text" name="ingredients_ta" value="{{ food.ingredients_ta if food else '' }}" class="form-control" placeholder="அரிசி, உளுந்து, மசாலா...">
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Portion Details -->
+                    <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-scale-balanced text-primary me-2"></i>Serving Specification</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Serving Description</label>
+                            <input type="text" name="serving_description" value="{{ food.serving_description if food else '1 medium serving' }}" class="form-control" placeholder="e.g. 1 medium dosa">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Base Serving Weight (grams)</label>
+                            <input type="number" step="0.1" name="serving_size_g" value="{{ food.serving_size_g if food else 100 }}" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Nutritional Estimates -->
+                    <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-pie text-warning me-2"></i>Nutritional Values (for base portion)</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4 col-sm-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Calories (kcal) *</label>
+                            <input type="number" step="0.1" name="calories" value="{{ food.calories if food else 0 }}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Protein (g) *</label>
+                            <input type="number" step="0.1" name="protein" value="{{ food.protein if food else 0 }}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Carbohydrates (g) *</label>
+                            <input type="number" step="0.1" name="carbohydrates" value="{{ food.carbohydrates if food else 0 }}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Fat (g) *</label>
+                            <input type="number" step="0.1" name="fat" value="{{ food.fat if food else 0 }}" class="form-control" required>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Dietary Fiber (g)</label>
+                            <input type="number" step="0.1" name="fiber" value="{{ food.fiber if food else 0 }}" class="form-control">
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">Sugar (g)</label>
+                            <input type="number" step="0.1" name="sugar" value="{{ food.sugar if food else 0 }}" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary rounded-pill px-5 shadow-sm">
+                            <i class="fa-solid fa-check me-2"></i>Save Food Item
+                        </button>
+                        <a href="{{ url_for('admin.food_list') }}" class="btn btn-outline-secondary rounded-pill px-4">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

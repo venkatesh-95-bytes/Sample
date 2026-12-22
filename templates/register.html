@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.register_title }} — {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white p-4 p-md-5 my-4">
+                <div class="text-center mb-4">
+                    <div class="brand-logo-icon mx-auto mb-3" style="width: 55px; height: 55px; font-size: 1.6rem;">
+                        <i class="fa-solid fa-bowl-food"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark mb-1">{{ t.register_title }}</h2>
+                    <p class="text-muted text-sm">Join FoodLens AI to track nutrition, save favorites, and analyze your meals.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.register') }}">
+                    <!-- Full Name -->
+                    <div class="mb-3">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">{{ t.name_label }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" name="name" class="form-control border-start-0 ps-0" placeholder="e.g. Vignesh Kumar" value="{{ form_data.name if form_data else '' }}" required autofocus>
+                        </div>
+                    </div>
+
+                    <!-- Email Address -->
+                    <div class="mb-3">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">{{ t.email_label }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-envelope"></i></span>
+                            <input type="email" name="email" class="form-control border-start-0 ps-0" placeholder="e.g. vignesh@example.com" value="{{ form_data.email if form_data else '' }}" required>
+                        </div>
+                    </div>
+
+                    <!-- Preferred Language -->
+                    <div class="mb-3">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">{{ t.preferred_language_label }}</label>
+                        <select name="preferred_language" class="form-select">
+                            <option value="en" {% if lang == 'en' %}selected{% endif %}>English</option>
+                            <option value="ta" {% if lang == 'ta' %}selected{% endif %}>தமிழ் (Tamil)</option>
+                            <option value="hi" {% if lang == 'hi' %}selected{% endif %}>हिंदी (Hindi)</option>
+                        </select>
+                        <small class="text-muted text-xxs">All nutritional insights and titles will default to this language.</small>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="row g-2 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">{{ t.password_label }}</label>
+                            <input type="password" name="password" class="form-control" placeholder="Min. 6 chars" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-xs fw-bold text-uppercase text-muted">{{ t.confirm_password_label }}</label>
+                            <input type="password" name="confirm_password" class="form-control" placeholder="Repeat password" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill mb-3 shadow-sm">
+                        <i class="fa-solid fa-user-plus me-2"></i>{{ t.btn_submit_register }}
+                    </button>
+                </form>
+
+                <div class="text-center pt-3 border-top">
+                    <p class="text-muted text-sm mb-0">
+                        Already have an account? <a href="{{ url_for('auth.login') }}" class="text-success fw-bold text-decoration-none">{{ t.btn_submit_login }}</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

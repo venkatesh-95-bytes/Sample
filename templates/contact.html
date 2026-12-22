@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.contact_page_title }} — {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center max-w-700 mx-auto mb-5">
+        <span class="section-tag">Get in Touch</span>
+        <h1 class="display-5 fw-bold mt-2 mb-2">{{ t.contact_page_title }}</h1>
+        <p class="text-muted">Have a suggestion for a Tamil dish to add or feedback on recognition accuracy? Send us a message.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                <form onsubmit="event.preventDefault(); showToastNotification('Thank you for your valuable feedback!', 'success'); this.reset();">
+                    <div class="mb-3">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">Your Name</label>
+                        <input type="text" class="form-control" placeholder="e.g. Vignesh" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">Email Address</label>
+                        <input type="email" class="form-control" placeholder="user@example.com" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">Topic / Feedback Type</label>
+                        <select class="form-select">
+                            <option>Food Recognition Accuracy</option>
+                            <option>Suggest a New Tamil Food Item</option>
+                            <option>Translation Correction (Tamil / Hindi)</option>
+                            <option>General Academic Inquiries</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">Message / Suggestion</label>
+                        <textarea class="form-control" rows="4" placeholder="Type your message here..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary rounded-pill px-5 w-100 shadow-sm">
+                        <i class="fa-solid fa-paper-plane me-2"></i>{{ t.btn_send_feedback }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

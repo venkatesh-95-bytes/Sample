@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.profile_title }} — {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <span class="section-tag">{{ t.nav_profile }}</span>
+                <h1 class="display-6 fw-bold text-dark mt-2 mb-1">{{ t.profile_title }}</h1>
+                <p class="text-muted">Manage your personal settings, language choice, and credentials.</p>
+            </div>
+
+            <!-- PROFILE SETTINGS CARD -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                <form method="POST" action="{{ url_for('auth.profile') }}">
+                    <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-id-card text-success me-2"></i>Account
+                        Details</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">{{ t.name_label }}</label>
+                        <input type="text" name="name" value="{{ user.name }}" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">{{ t.email_label }}</label>
+                        <input type="email" value="{{ user.email }}" class="form-control bg-light" disabled>
+                        <small class="text-muted text-xxs">Email address cannot be changed.</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">{{
+                            t.preferred_language_label }}</label>
+                        <select name="preferred_language" class="form-select">
+                            <option value="en" {% if user.preferred_language=='en' %}selected{% endif %}>English
+                            </option>
+                            <option value="ta" {% if user.preferred_language=='ta' %}selected{% endif %}>தமிழ் (Tamil)
+                            </option>
+                            <option value="hi" {% if user.preferred_language=='hi' %}selected{% endif %}>हिंदी (Hindi)
+                            </option>
+                        </select>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-key text-warning me-2"></i>{{
+                        t.change_password_title }}</h5>
+                    <div class="mb-4">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted">New Password (leave blank to
+                            keep current)</label>
+                        <input type="password" name="new_password" class="form-control" placeholder="Min. 6 characters">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary rounded-pill px-5 shadow-sm">
+                        <i class="fa-solid fa-check me-2"></i>{{ t.profile_update_btn }}
+                    </button>
+                </form>
+            </div>
+
+            <!-- DANGER ZONE CARD -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-start border-4 border-danger">
+                <h5 class="fw-bold text-danger mb-2"><i class="fa-solid fa-triangle-exclamation me-2"></i>{{
+                    t.danger_zone }}</h5>
+                <p class="text-muted text-sm mb-3">
+                    Deleting your account will permanently remove all your scanned image records, logged meals, and
+                    favorites from the SQLite database. This cannot be undone.
+                </p>
+                <form method="POST" action="{{ url_for('auth.delete_account') }}"
+                    onsubmit="return confirm('Are you absolutely certain you want to permanently delete your account?')">
+                    <button type="submit" class="btn btn-outline-danger rounded-pill px-4">
+                        <i class="fa-solid fa-user-xmark me-2"></i>{{ t.btn_delete_account }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

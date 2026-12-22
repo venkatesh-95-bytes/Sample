@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}{{ food.name_en }} — {{ t.app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Breadcrumb / Back Navigation -->
+    <div class="mb-4">
+        <a href="{{ url_for('food.explorer') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Explorer
+        </a>
+    </div>
+
+    <!-- MAIN FOOD HERO CARD -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+        <div class="card-body p-4 p-md-5">
+            <div class="row g-5 align-items-center">
+                <!-- Food Visual Image / Icon Col -->
+                <div class="col-lg-5 text-center">
+                    <div class="food-detail-visual-box p-5 rounded-4 shadow-sm border position-relative">
+                        <span class="food-emoji-giant">
+                            {% if 'Dosa' in food.name_en %}🥞
+                            {% elif 'Idli' in food.name_en %}🍚
+                            {% elif 'Pongal' in food.name_en %}🍲
+                            {% elif 'Vada' in food.name_en %}🍩
+                            {% elif 'Biryani' in food.name_en %}🍗
+                            {% elif 'Rice' in food.name_en %}🍚
+                            {% elif 'Kali' in food.name_en or 'Koozh' in food.name_en %}🏺
+                            {% elif 'Payasam' in food.name_en %}🍮
+                            {% elif 'Apple' in food.name_en %}🍎
+                            {% elif 'Banana' in food.name_en %}🍌
+                            {% elif 'Mango' in food.name_en %}🥭
+                            {% elif 'Egg' in food.name_en %}🥚
+                            {% elif 'Chicken' in food.name_en %}🍗
+                            {% elif 'Fish' in food.name_en %}🐟
+                            {% else %}🍛{% endif %}
+                        </span>
+
+                        <div class="position-absolute top-0 end-0 m-3">
+                            {% if food.is_vegetarian %}
+                            <span class="badge bg-success px-3 py-2 rounded-pill"><i class="fa-solid fa-leaf me-1"></i>Vegetarian</span>
+                            {% else %}
+                            <span class="badge bg-danger px-3 py-2 rounded-pill"><i class="fa-solid fa-drumstick-bite me-1"></i>Non-Vegetarian</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-3">
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                                {{ food.category_name }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-wrap gap-2 mt-4 justify-content-center">
+                        {% if session.user_id %}
+                        <button type="button" class="btn {% if is_favorited %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill px-4" id="btnDetailFav" onclick="toggleFavoriteDetail({{ food.id }})">
+                            <i class="fa-solid fa-heart me-1"></i>
+                            <span id="favBtnLabel">{% if is_favorited %}Favorited{% else %}Save Favorite{% endif %}</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-success rounded-pill px-4" onclick="addFoodToLogDirect({{ food.id }}, '{{ current_portion }}')">
+                            <i class="fa-solid fa-plus me-1"></i> Add to Food Log
+                        </button>
+                        {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-danger rounded-pill px-4">
+                            <i class="fa-solid fa-heart me-1"></i> Save Favorite
+                        </a>
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-success rounded-pill px-4">
+                            <i class="fa-solid fa-plus me-1"></i> Add to Food Log
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('food.comparison') }}?food1={{ food.id }}" class="btn btn-outline-primary rounded-pill px-4">
+                            <i class="fa-solid fa-scale-balanced me-1"></i> Compare Food
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Food Titles & Overview Col -->
+                <div class="col-lg-7">
+                    <span class="text-uppercase text-xs fw-bold text-success tracking-wide">{{ food.category_name }}</span>
+                    <h1 class="display-4 fw-bold text-dark mb-1">{{ food.name_en }}</h1>
+                    
+                    <!-- Multilingual Subheadings -->
+                    <div class="d-flex flex-wrap gap-3 mb-3">
+                        {% if food.name_ta %}
+                        <span class="fs-4 text-success fw-semibold">{{ food.name_ta }}</span>
+                        {% endif %}
+                        {% if food.name_hi %}
+                        <span class="fs-4 text-muted fw-normal">({{ food.name_hi }})</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description in current user language -->
+                    <p class="text-muted lead fs-6 mb-4">
+                        {% if lang == 'ta' and food.description_ta %}
+                            {{ food.description_ta }}
+                        {% elif lang == 'hi' and food.description_hi %}
+                            {{ food.description_hi }}
+                        {% else %}
+                            {{ food.description_en }}
+                        {% endif %}
+                    </p>
+
+                    <!-- Ingredients List -->
+                    {% if food.ingredients_en %}
+                    <div class="p-3 bg-light rounded-3 border mb-4">
+                        <strong class="d-block text-dark text-sm mb-1"><i class="fa-solid fa-bowl-rice text-warning me-2"></i>{{ t.ingredients }}:</strong>
+                        <p class="text-muted text-sm mb-0">
+                            {% if lang == 'ta' and food.ingredients_ta %}
+                                {{ food.ingredients_ta }}
+                            {% else %}
+                                {{ food.ingredients_en }}
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Serving Portion Selector -->
+                    <div class="mb-4">
+                        <label class="form-label text-xs fw-bold text-uppercase text-muted d-block">{{ t.serving_portion }}</label>
+                        <div class="btn-group mb-2" role="group">
+                            <a href="{{ url_for('food.nutrition_detail', food_id=food.id, portion='small') }}" class="btn btn-sm {% if current_portion == 'small' %}btn-success text-white{% else %}btn-outline-success{% endif %}">
+                                {{ t.portion_small }}
+                            </a>
+                            <a href="{{ url_for('food.nutrition_detail', food_id=food.id, portion='medium') }}" class="btn btn-sm {% if current_portion == 'medium' or not current_portion %}btn-success text-white{% else %}btn-outline-success{% endif %}">
+                                {{ t.portion_medium }}
+                            </a>
+                            <a href="{{ url_for('food.nutrition_detail', food_id=food.id, portion='large') }}" class="btn btn-sm {% if current_portion == 'large' %}btn-success text-white{% else %}btn-outline-success{% endif %}">
+                                {{ t.portion_large }}
+                            </a>
+                            <a href="{{ url_for('food.nutrition_detail', food_id=food.id, portion='extra_large') }}" class="btn btn-sm {% if current_portion == 'extra_large' %}btn-success text-white{% else %}btn-outline-success{% endif %}">
+                                {{ t.portion_xlarge }}
+                            </a>
+                        </div>
+
+                        <!-- Custom Weight Form -->
+                        <form method="GET" action="{{ url_for('food.nutrition_detail', food_id=food.id) }}" class="d-flex gap-2 max-w-350">
+                            <input type="number" name="grams" class="form-control form-control-sm" placeholder="Weight in grams (e.g. 150)" value="{{ custom_grams or '' }}" min="10" max="2000">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">{{ t.apply_weight }}</button>
+                        </form>
+                    </div>
+
+                    <div class="text-xs text-muted">
+                        <i class="fa-solid fa-circle-check text-success me-1"></i> Base serving reference: {{ food.serving_description }} ({{ food.serving_size_g }}g)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DETAILED NUTRITION PANEL -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+        <div class="card-header bg-light p-4 border-bottom">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                <div>
+                    <h3 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-chart-pie text-success me-2"></i>{{ t.nutrition_title }}</h3>
+                    <small class="text-muted">Calculated for {{ nutrition.serving_grams }}g portion</small>
+                </div>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                    Portion: {{ current_portion|capitalize }} ({{ nutrition.multiplier }}x)
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <div class="row g-4">
+                <!-- 6 Metric Cards -->
+                <div class="col-md-4 col-sm-6">
+                    <div class="nutrient-stat-box card-calories p-3 rounded-3 border text-center">
+                        <span class="text-muted text-xs text-uppercase fw-bold">{{ t.calories }}</span>
+                        <div class="display-6 fw-bold text-dark my-1">{{ nutrition.calories }}</div>
+                        <span class="badge bg-danger-subtle text-danger">kcal</span>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-6">
+                    <div class="nutrient-stat-box card-protein p-3 rounded-3 border text-center">
+                        <span class="text-muted text-xs text-uppercase fw-bold">{{ t.protein }}</span>
+                        <div class="display-6 fw-bold text-dark my-1">{{ nutrition.protein }}g</div>
+                        <span class="badge bg-success-subtle text-success">{{ nutrition.protein_pct }}% of calories</span>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-6">
+                    <div class="nutrient-stat-box card-carbs p-3 rounded-3 border text-center">
+                        <span class="text-muted text-xs text-uppercase fw-bold">{{ t.carbohydrates }}</span>
+                        <div class="display-6 fw-bold text-dark my-1">{{ nutrition.carbohydrates }}g</div>
+                        <span class="badge bg-primary-subtle text-primary">{{ nutrition.carbs_pct }}% of calories</span>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-6">
+                    <div class="nutrient-stat-box card-fat p-3 rounded-3 border text-center">
+                        <span class="text-muted text-xs text-uppercase fw-bold">{{ t.fat }}</span>
+                        <div class="display-6 fw-bold text-dark my-1">{{ nutrition.fat }}g</div>
+                        <span class="badge bg-warning-subtle text-warning-emphasis">{{ nutrition.fat_pct }}% of calories</span>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-6">
+                    <div class="nutrient-stat-box card-fiber p-3 rounded-3 border text-center">
+                        <span class="text-muted text-xs text-uppercase fw-bold">{{ t.fiber }}</span>
+                        <div class="display-6 fw-bold text-dark my-1">{{ nutrition.fiber }}g</div>
+                        <span class="badge bg-info-subtle text-info">Digestive fiber</span>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-6">
+                    <div class="nutrient-stat-box card-sugar p-3 rounded-3 border text-center">
+                        <span class="text-muted text-xs text-uppercase fw-bold">{{ t.sugar }}</span>
+                        <div class="display-6 fw-bold text-dark my-1">{{ nutrition.sugar }}g</div>
+                        <span class="badge bg-secondary-subtle text-secondary">Natural / added sugars</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Macronutrient Energy Distribution Progress -->
+            <div class="p-4 bg-light rounded-4 border mt-4">
+                <h5 class="fw-bold mb-3 text-dark">Caloric Energy Contribution</h5>
+                <div class="progress rounded-pill mb-2" style="height: 14px;">
+                    <div class="progress-bar bg-success" style="width: {{ nutrition.protein_pct }}%;" title="Protein: {{ nutrition.protein_pct }}%"></div>
+                    <div class="progress-bar bg-primary" style="width: {{ nutrition.carbs_pct }}%;" title="Carbs: {{ nutrition.carbs_pct }}%"></div>
+                    <div class="progress-bar bg-warning" style="width: {{ nutrition.fat_pct }}%;" title="Fat: {{ nutrition.fat_pct }}%"></div>
+                </div>
+                <div class="d-flex justify-content-between text-xs text-muted">
+                    <span><i class="fa-solid fa-circle text-success me-1"></i>Protein: {{ nutrition.protein_pct }}%</span>
+                    <span><i class="fa-solid fa-circle text-primary me-1"></i>Carbohydrates: {{ nutrition.carbs_pct }}%</span>
+                    <span><i class="fa-solid fa-circle text-warning me-1"></i>Fat: {{ nutrition.fat_pct }}%</span>
+                </div>
+            </div>
+
+            <!-- Scientific Disclaimer -->
+            <div class="alert alert-warning border-0 p-3 rounded-3 d-flex align-items-start mt-4 mb-0">
+                <i class="fa-solid fa-triangle-exclamation text-warning me-2 mt-1 fs-5"></i>
+                <small class="text-warning-emphasis">
+                    {{ t.nutrition_disclaimer }}
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- RELATED / SIMILAR FOODS IN CATEGORY -->
+    {% if related_foods %}
+    <div class="mb-5">
+        <h4 class="fw-bold mb-3">Similar Foods in {{ food.category_name }}</h4>
+        <div class="row g-3">
+            {% for rel in related_foods %}
+            <div class="col-md-3 col-sm-6">
+                <a href="{{ url_for('food.nutrition_detail', food_id=rel.id) }}" class="text-decoration-none">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-3 hover-lift bg-white">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="fs-2">🍛</span>
+                            <div>
+                                <strong class="text-dark d-block">{{ rel.name_en }}</strong>
+                                {% if rel.name_ta %}<small class="text-success d-block">{{ rel.name_ta }}</small>{% endif %}
+                                <span class="badge bg-light text-muted border mt-1">{{ rel.calories }} kcal</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleFavoriteDetail(foodId) {
+    fetch('/favorites/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ food_id: foodId })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            const btn = document.getElementById('btnDetailFav');
+            const label = document.getElementById('favBtnLabel');
+            if (data.favorited) {
+                btn.classList.remove('btn-outline-danger');
+                btn.classList.add('btn-danger');
+                label.textContent = 'Favorited';
+                showToastNotification('Saved to your favorites!', 'success');
+            } else {
+                btn.classList.remove('btn-danger');
+                btn.classList.add('btn-outline-danger');
+                label.textContent = 'Save Favorite';
+                showToastNotification('Removed from favorites.', 'info');
+            }
+        } else {
+            showToastNotification(data.error || 'Please log in first.', 'warning');
+        }
+    })
+    .catch(() => showToastNotification('Network error.', 'danger'));
+}
+
+function addFoodToLogDirect(foodId, portion) {
+    fetch('/log/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ food_id: foodId, portion: portion })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            showToastNotification(data.message, 'success');
+        } else {
+            showToastNotification(data.error || 'Failed to add to log.', 'warning');
+        }
+    })
+    .catch(() => showToastNotification('Network error.', 'danger'));
+}
+</script>
+{% endblock %}
+
